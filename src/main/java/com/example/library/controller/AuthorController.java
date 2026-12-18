@@ -6,6 +6,8 @@ import com.example.library.service.AuthorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.example.library.dto.BookResponse;
+import com.example.library.service.BookService;
 
 import java.util.List;
 
@@ -14,9 +16,11 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorService authorService;
+    private final BookService bookService;
 
-    public AuthorController(AuthorService authorService) {
+    public AuthorController(AuthorService authorService, BookService bookService) {
         this.authorService = authorService;
+        this.bookService = bookService;
     }
 
     @GetMapping
@@ -27,6 +31,12 @@ public class AuthorController {
     @GetMapping("/{id}")
     public AuthorResponse getById(@PathVariable Long id) {
         return authorService.getById(id);
+    }
+
+    // endpoint
+    @GetMapping("/{id}/books")
+    public List<BookResponse> getBooks(@PathVariable Long id) {
+        return bookService.getByAuthor(id);
     }
 
     @PostMapping
@@ -45,4 +55,6 @@ public class AuthorController {
     public void delete(@PathVariable Long id) {
         authorService.delete(id);
     }
+
+
 }
