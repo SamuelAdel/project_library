@@ -1,0 +1,394 @@
+# Library API - HTTP requests (IntelliJ HTTP Client / VS Code REST Client)
+# Run top to bottom on a fresh seed (schema.sql). Expected status is in each title.
+# Seed ids: authors 1,2 | books 1,2 | members 1,2 | loans 1 (returned), 2 (not returned)
+
+@baseUrl = http://localhost:8080
+
+###############################################################
+# AUTHORS
+###############################################################
+
+### GET all authors (200)
+GET {{baseUrl}}/api/authors
+
+### GET author by id (200)
+GET {{baseUrl}}/api/authors/1
+
+### GET author not found (404)
+GET {{baseUrl}}/api/authors/999
+
+### POST author (201)
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "Taha Hussein",
+  "country": "Egypt"
+}
+
+> {% client.global.set("newAuthorId", response.body.id); %}
+
+### POST author - validation error, empty name (400 + fields)
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Egypt"
+}
+
+### PUT author (200)
+PUT {{baseUrl}}/api/authors/1
+Content-Type: application/json
+
+{
+  "name": "Naguib Mahfouz",
+  "country": "Egypt"
+}
+
+### PUT author not found (404)
+PUT {{baseUrl}}/api/authors/999
+Content-Type: application/json
+
+{
+  "name": "X",
+  "country": "Y"
+}
+
+### PUT author - validation error (400 + fields)
+PUT {{baseUrl}}/api/authors/1
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Egypt"
+}
+
+### GET books of an author (200)
+GET {{baseUrl}}/api/authors/1/books
+
+### GET books of an author - author not found (404)
+GET {{baseUrl}}/api/authors/999/books
+
+### DELETE author that has books (409)
+DELETE {{baseUrl}}/api/authors/1
+
+### DELETE the new author (204)
+DELETE {{baseUrl}}/api/authors/{{newAuthorId}}
+
+### DELETE author not found (404)
+DELETE {{baseUrl}}/api/authors/999
+
+###############################################################
+# BOOKS
+###############################################################
+
+### GET all books (200)
+GET {{baseUrl}}/api/books
+
+### GET book by id (200)
+GET {{baseUrl}}/api/books/1
+
+### GET book not found (404)
+GET {{baseUrl}}/api/books/999
+
+### POST book (201)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Sugar Street",
+  "isbn": "9780385264679",
+  "publishedYear": 1957,
+  "copies": 2,
+  "authorId": 1
+}
+
+> {% client.global.set("newBookId", response.body.id); %}
+
+### POST book - duplicate isbn, rule 1 (409)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "X",
+  "isbn": "9780385264662",
+  "publishedYear": 2000,
+  "copies": 1,
+  "authorId": 1
+}
+
+### POST book - validation error: blank title/isbn, year out of range, copies < 1 (400 + fields)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "isbn": "",
+  "publishedYear": 1000,
+  "copies": 0,
+  "authorId": 1
+}
+
+### POST book - authorId missing (400 + fields)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "X",
+  "isbn": "444",
+  "publishedYear": 2000,
+  "copies": 1
+}
+
+### POST book - author not found (404)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "X",
+  "isbn": "222",
+  "publishedYear": 2000,
+  "copies": 1,
+  "authorId": 999
+}
+
+### PUT book (200)
+PUT {{baseUrl}}/api/books/1
+Content-Type: application/json
+
+{
+  "title": "Palace Walk",
+  "isbn": "9780385264662",
+  "publishedYear": 1956,
+  "copies": 4,
+  "authorId": 1
+}
+
+### PUT book - duplicate isbn of another book, rule 1 (409)
+PUT {{baseUrl}}/api/books/1
+Content-Type: application/json
+
+{
+  "title": "X",
+  "isbn": "9789771456943",
+  "publishedYear": 2000,
+  "copies": 1,
+  "authorId": 1
+}
+
+### PUT book not found (404)
+PUT {{baseUrl}}/api/books/999
+Content-Type: application/json
+
+{
+  "title": "X",
+  "isbn": "333",
+  "publishedYear": 2000,
+  "copies": 1,
+  "authorId": 1
+}
+
+### PUT book - author not found (404)
+PUT {{baseUrl}}/api/books/1
+Content-Type: application/json
+
+{
+  "title": "Palace Walk",
+  "isbn": "9780385264662",
+  "publishedYear": 1956,
+  "copies": 4,
+  "authorId": 999
+}
+
+### DELETE book that has loans (409)
+DELETE {{baseUrl}}/api/books/1
+
+### DELETE the new book (204)
+DELETE {{baseUrl}}/api/books/{{newBookId}}
+
+### DELETE book not found (404)
+DELETE {{baseUrl}}/api/books/999
+
+###############################################################
+# MEMBERS
+###############################################################
+
+### GET all members (200)
+GET {{baseUrl}}/api/members
+
+### GET member by id (200)
+GET {{baseUrl}}/api/members/1
+
+### GET member not found (404)
+GET {{baseUrl}}/api/members/999
+
+### POST member (201)
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Mona Ali",
+  "email": "mona@example.com"
+}
+
+> {% client.global.set("newMemberId", response.body.id); %}
+
+### POST member - invalid email (400 + fields)
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "not-an-email"
+}
+
+### POST member - empty name (400 + fields)
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "a@b.com"
+}
+
+### PUT member (200)
+PUT {{baseUrl}}/api/members/1
+Content-Type: application/json
+
+{
+  "name": "Sara Adel",
+  "email": "sara@example.com"
+}
+
+### PUT member not found (404)
+PUT {{baseUrl}}/api/members/999
+Content-Type: application/json
+
+{
+  "name": "X",
+  "email": "x@example.com"
+}
+
+### PUT member - validation error (400 + fields)
+PUT {{baseUrl}}/api/members/1
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "bad"
+}
+
+### GET loans of a member (200)
+GET {{baseUrl}}/api/members/1/loans
+
+### GET loans of a member - member not found (404)
+GET {{baseUrl}}/api/members/999/loans
+
+### DELETE member that has loans (409)
+DELETE {{baseUrl}}/api/members/1
+
+###############################################################
+# LOANS
+###############################################################
+
+### GET all loans (200)
+GET {{baseUrl}}/api/loans
+
+### GET loan by id (200)
+GET {{baseUrl}}/api/loans/1
+
+### GET loan not found (404)
+GET {{baseUrl}}/api/loans/999
+
+### POST loan - validation error, empty body (400 + fields)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{}
+
+### POST loan - book not found (404)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 999,
+  "memberId": 1
+}
+
+### POST loan - member not found (404)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 1,
+  "memberId": 999
+}
+
+### POST loan - member already has this book not returned, rule 3 (409)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 2,
+  "memberId": 2
+}
+
+### POST loan (201) - borrowedOn = today, dueOn = today + 14 days (book 2 is now 2 of 2 out)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 2,
+  "memberId": 1
+}
+
+> {% client.global.set("loanA", response.body.id); %}
+
+### POST loan - all copies out, rule 2 (409)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 2,
+  "memberId": {{newMemberId}}
+}
+
+### PUT return loan that was already returned (seed loan 1), rule 4 (409)
+PUT {{baseUrl}}/api/loans/1/return
+
+### PUT return loan (200) - returned = true
+PUT {{baseUrl}}/api/loans/{{loanA}}/return
+
+### PUT return same loan again, rule 4 (409)
+PUT {{baseUrl}}/api/loans/{{loanA}}/return
+
+### PUT return loan not found (404)
+PUT {{baseUrl}}/api/loans/999/return
+
+### POST loan (201) - used for the delete test
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 1,
+  "memberId": 2
+}
+
+> {% client.global.set("loanB", response.body.id); %}
+
+### DELETE loan (204)
+DELETE {{baseUrl}}/api/loans/{{loanB}}
+
+### DELETE loan not found (404)
+DELETE {{baseUrl}}/api/loans/999
+
+###############################################################
+# CLEANUP
+###############################################################
+
+### DELETE loan A (204)
+DELETE {{baseUrl}}/api/loans/{{loanA}}
+
+### DELETE the new member (204)
+DELETE {{baseUrl}}/api/members/{{newMemberId}}
